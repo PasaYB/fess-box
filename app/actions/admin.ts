@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { verifyAdminPassword } from "@/src/lib/admin-security.mjs";
-import { isModerationStatus } from "@/src/lib/moderation.mjs";
 import { requireAdmin, signInAdmin, signOutAdmin } from "@/src/lib/admin-auth";
 import { prisma } from "@/src/lib/prisma";
 
@@ -30,21 +29,21 @@ export async function adminLogoutAction() {
   redirect("/admin/login");
 }
 
-export async function updateMenfessStatusAction(formData: FormData) {
+export async function deleteMenfessAction(formData: FormData) {
   await requireAdmin();
   const id = Number(formData.get("id"));
-  const status = formData.get("status");
-  if (
-    !Number.isSafeInteger(id) ||
-    id <= 0 ||
-    typeof status !== "string" ||
-    !isModerationStatus(status)
-  ) {
+  if (!Number.isSafeInteger(id) || id <= 0) {
     redirect("/admin?error=invalid");
   }
 
-  await prisma.menfess.update({ where: { id }, data: { status: status as string } });
+  // deleteMany is used so a missing row does not throw; count tells us whether
+  // anything was actually removed.
+  const { count } = await prisma.menfess.deleteMany({ where: { id } });
+  if (count === 0) {
+    redirect("/admin?error=notfound");
+  }
+
   revalidatePath("/");
   revalidatePath("/admin");
-  redirect("/admin?updated=1");
+  redirect("/admin?deleted=1");
 }
