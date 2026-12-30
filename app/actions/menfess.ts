@@ -50,7 +50,6 @@ export async function createMenfess(
       data: {
         senderName,
         content,
-        status: "PENDING",
         color,
       },
     });

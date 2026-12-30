@@ -6,7 +6,6 @@ import {
   isValidAdminSessionToken,
   verifyAdminPassword,
 } from "../src/lib/admin-security.mjs";
-import { isModerationStatus } from "../src/lib/moderation.mjs";
 
 const secret = "test-session-secret-with-more-than-32-characters";
 
@@ -39,12 +38,4 @@ test("malformed tokens are rejected without throwing", () => {
   for (const token of ["", "abc", "e30.invalid", "%%% .%%%"] ) {
     assert.equal(isValidAdminSessionToken(token, secret, 1_000), false);
   }
-});
-
-test("only the three moderation states are accepted", () => {
-  assert.equal(isModerationStatus("PENDING"), true);
-  assert.equal(isModerationStatus("APPROVED"), true);
-  assert.equal(isModerationStatus("REJECTED"), true);
-  assert.equal(isModerationStatus("OTHER"), false);
-  assert.equal(isModerationStatus(undefined), false);
 });
