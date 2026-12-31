@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Menfess",
-  description: "Website menfess",
+  title: "FessNotes",
+  description: "FessNotes is a menfess website for sharing messages, venting and stories anonymously.",
 };
 
 export default function RootLayout({
